@@ -5,10 +5,13 @@ local GP=L:FindFirstChildOfClass("PlayerGui")or L:WaitForChild("PlayerGui",15)
 if not GP then return end
 pcall(function()if GP:FindFirstChild("SLFull")then GP.SLFull:Destroy()end end)
 
-local S={hb=0,mh=0,mOg={},sz=15,hs={},og={},jp=0,nc=0,cl={},atk=0,blk=0,cw=0,pk=0,tl=0,tn="",rid=0,blkCd=0,mq=0,qt=1,mqRst=0,lastTp=0,stuckT=0,lastPos=nil}
+local S=_G.SL or {hb=0,mh=0,mOg={},sz=15,hs={},og={},jp=0,nc=0,cl={},atk=0,blk=0,cw=0,pk=0,tl=0,tn="",rid=0,blkCd=0,mq=0,qt=1,mqRst=0,lastTp=0,stuckT=0,lastPos=nil}
+_G.SL=S
+
 local function u(c,p,a)local ok,o=pcall(Instance.new,c)if not ok or not o then return end for k,v in pairs(p)do pcall(function()o[k]=v end)end if a then pcall(function()o.Parent=a end)end return o end
 local g=u("ScreenGui",{Name="SLFull",Enabled=true,ResetOnSpawn=false,IgnoreGuiInset=true,DisplayOrder=99999,ZIndexBehavior=Enum.ZIndexBehavior.Sibling},GP)
 if not g then return end
+S.gui=g
 
 local function bt(p,s,ps,bg,tx,lo,zi)return u("TextButton",{Size=s,Position=ps or UDim2.new(),BackgroundColor3=bg,Text=tx,TextColor3=Color3.new(1,1,1),TextSize=11,Font=Enum.Font.SourceSansBold,LayoutOrder=lo or 0,AutoButtonColor=true,Active=true,ZIndex=zi or 15},p)end
 
@@ -19,8 +22,7 @@ local hd=bt(mf,UDim2.new(0,36,0,22),UDim2.new(1,-36,0,0),Color3.fromRGB(190,55,5
 
 local function syncMenuBtn()
 	if not mb or not mf then return end
-	mb.Visible=true
-	mb.ZIndex=50
+	mb.Visible=true mb.ZIndex=50
 	mb.Text=mf.Visible and"ẨN"or"MENU"
 	mb.BackgroundColor3=mf.Visible and Color3.fromRGB(35,110,190)or Color3.fromRGB(0,130,255)
 end
@@ -34,9 +36,7 @@ if mb then mb.MouseButton1Click:Connect(function()swMenu()end)mb.Activated:Conne
 if hd then hd.MouseButton1Click:Connect(function()swMenu(false)end)hd.Activated:Connect(function()swMenu(false)end)end
 
 local d,sp,sf
-if tb then
-	tb.InputBegan:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then d,sp,sf=1,i.Position,mf.Position end end)
-end
+if tb then tb.InputBegan:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then d,sp,sf=1,i.Position,mf.Position end end)end
 U.InputEnded:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then d=nil end end)
 U.InputChanged:Connect(function(i)if d==1 and mf and(i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch)then local x=i.Position-sp mf.Position=UDim2.new(sf.X.Scale,sf.X.Offset+x.X,sf.Y.Scale,sf.Y.Offset+x.Y)end end)
 
@@ -46,6 +46,7 @@ for i,nm in ipairs({"Hitbox","Auto","Tele"})do
 	pgs[i]=u(i==2 and"ScrollingFrame"or"Frame",{Size=UDim2.new(1,-8,1,-48),Position=UDim2.new(0,4,0,46),BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=3,CanvasSize=UDim2.new(),Visible=i==1,ZIndex=11},mf)
 end
 local p1,p2,p3=pgs[1],pgs[2],pgs[3]
+S.p2,S.tb,S.bt=p2,tb,bt
 
 local hbB=bt(p1,UDim2.new(.49,0,0,22),nil,Color3.fromRGB(190,55,55),"Hitbox: TẮT")
 local mhB=bt(p1,UDim2.new(.49,0,0,22),UDim2.new(.51,0,0,0),Color3.fromRGB(190,55,55),"Mobs: TẮT")
@@ -61,6 +62,7 @@ local function mkS(par,pos,sz)local s=u("ScrollingFrame",{Size=sz,Position=pos,B
 local hbS,hbL=mkS(p1,UDim2.new(0,0,0,51),UDim2.new(1,0,1,-51))
 local p2L=p2 and u("UIListLayout",{Padding=UDim.new(0,2),SortOrder=Enum.SortOrder.LayoutOrder},p2)
 local function syn2()task.wait()if p2 and p2L then p2.CanvasSize=UDim2.new(0,0,0,p2L.AbsoluteContentSize.Y+6)end end
+S.syn2=syn2
 
 local tlB=bt(p3,UDim2.new(1,0,0,22),nil,Color3.fromRGB(190,55,55),"Tele: TẮT")
 local tlS,tlL=mkS(p3,UDim2.new(0,0,0,24),UDim2.new(1,0,1,-24))
@@ -76,6 +78,7 @@ local function rstM()for h,o in pairs(S.mOg)do if h and h.Parent then pcall(func
 local function rst()S.lastTp=0 S.stuckT=0 S.lastPos=nil pcall(function()local c=L.Character local h=hum(c)if h and h.Health>0 then h:ChangeState(Enum.HumanoidStateType.Dead)h.Health=0 L.CharacterAdded:Wait()c:WaitForChild("HumanoidRootPart",10)task.wait(.2)end end)end
 local function tp(cf)pcall(function()local r,h=hrp(L.Character),hum(L.Character)if r and h and h.Health>0 then if h.Sit then h.Sit=false end r.AssemblyLinearVelocity,r.AssemblyAngularVelocity=Vector3.zero,Vector3.zero r.CFrame=cf S.lastTp=os.clock() S.lastPos=r.Position end)end)end
 local function isMob(m,k)if not m or not m:IsA("Model")or m==L.Character then return false end for _,p in ipairs(P:GetPlayers())do if p.Character==m then return false end end local h,r=hum(m),m:FindFirstChild("HumanoidRootPart")or m.PrimaryPart if not(h and r and h.Health>0)then return false end local n=(m.Name.." "..m:GetFullName()):lower()if has(n,KN)or m:FindFirstChildWhichIsA("Dialog",true)or m:FindFirstChildWhichIsA("ProximityPrompt",true)then return false end return has(n,k==1 and KM1 or k==2 and KM2 or KM)end
+S.has,S.hrp,S.hum,S.rst,S.tp,S.isMob=has,hrp,hum,rst,tp,isMob
 
 local function doT()if S.tl~=1 or S.tn==""then return end local tp0=P:FindFirstChild(S.tn)local tr,th=hrp(tp0 and tp0.Character),hum(tp0 and tp0.Character)local mr,mh=hrp(L.Character),hum(L.Character)if tr and th and th.Health>0 and mr and mh and mh.Health>0 then if mh.Sit then mh.Sit=false end mr.AssemblyLinearVelocity,mr.AssemblyAngularVelocity=Vector3.zero,Vector3.zero mr.CFrame=tr.CFrame*CFrame.new(0,0,2.5)end end
 local function stopT()S.rid+=1 end
@@ -100,6 +103,7 @@ ref()
 
 for i,btn in ipairs(tabs)do if btn then btn.MouseButton1Click:Connect(function()for j,pg in ipairs(pgs)do if pg then pg.Visible=j==i end if tabs[j]then tabs[j].BackgroundColor3=j==i and Color3.fromRGB(0,130,255)or Color3.fromRGB(45,49,62)end end if i==2 then syn2()end end)end end
 local function tog(btn,key,lbl,cb)S[key]=S[key]==1 and 0 or 1 if btn then btn.Text=lbl..(S[key]==1 and": BẬT"or": TẮT")btn.BackgroundColor3=S[key]==1 and Color3.fromRGB(45,180,90)or Color3.fromRGB(190,55,55)end if tb then tb.Text=" "..lbl..": "..(S[key]==1 and"BẬT"or"TẮT")end if cb then cb(S[key])end end
+S.tog=tog
 if tlB then tlB.MouseButton1Click:Connect(function()tog(tlB,"tl","Tele",function(v)if v==1 then startT()else stopT()end end)end)end
 if hbB then hbB.MouseButton1Click:Connect(function()tog(hbB,"hb","Hitbox",function(v)if v==1 then local h=false for _ in pairs(S.hs)do h=true break end if not h then for _,p in ipairs(P:GetPlayers())do if p~=L then S.hs[p.Name]=true end end ref()end else for _,p in ipairs(P:GetPlayers())do if p~=L then applyP(p,S.og[p.Name])end end end end)end)end
 if mhB then mhB.MouseButton1Click:Connect(function()tog(mhB,"mh","Mobs",function(v)if v==0 then rstM()end end)end)end
@@ -110,6 +114,13 @@ R.RenderStepped:Connect(function()pcall(function()
 	for _,p in ipairs(P:GetPlayers())do if p~=L and p.Character then local h,hm=hrp(p.Character),hum(p.Character)if h and hm and hm.Health>0 then if S.hb==1 and S.hs[p.Name]then if not S.og[p.Name]then S.og[p.Name]={h.Size,h.Transparency,h.BrickColor,h.Material}end sHit(h,sz,"Bright blue")elseif S.og[p.Name]and h.Size~=S.og[p.Name][1]then applyP(p,S.og[p.Name])end end end end
 	if S.mh==1 then for _,m in ipairs(workspace:GetDescendants())do if m:IsA("Model")and isMob(m)then local h=m:FindFirstChild("HumanoidRootPart")or m.PrimaryPart if h then if not S.mOg[h]then S.mOg[h]={h.Size,h.Transparency,h.BrickColor,h.Material,h.CanCollide}end sHit(h,sz,"Bright red",false)end end end elseif next(S.mOg)then rstM()end
 end)end)
+local S=_G.SL
+if not S or not S.p2 or not S.bt then return end
+local P,R,U=game:GetService("Players"),game:GetService("RunService"),game:GetService("UserInputService")
+local V=pcall(function()return game:GetService("VirtualInputManager")end)and game:GetService("VirtualInputManager")
+local L=P.LocalPlayer or P.PlayerAdded:Wait()
+local has,hrp,hum,rst,tp,isMob,tog,syn2,bt,p2=S.has,S.hrp,S.hum,S.rst,S.tp,S.isMob,S.tog,S.syn2,S.bt,S.p2
+
 local KQ={"quest","nhiệm vụ","mission","task","npc"}
 local TOILET_KW={"toilet","wc","urinal","bồn cầu","bồn rửa","lavabo","sink","bathroom","restroom"}
 local CARWASH_KW={"carwash","car wash","rửa xe","scrub car","wash car"}
@@ -184,12 +195,13 @@ local B={}
 for _,it in ipairs({{"jp","Nhảy vô hạn",1},{"nc","Noclip",2},{"atk","Đánh 5L",3},{"blk","Giữ F",4},{"cw","Rửa Xe",5},{"pk","Nhặt Rác",6},{"mq","Auto NV",7}})do
 	B[it[1]]=bt(p2,UDim2.new(1,-4,0,22),nil,Color3.fromRGB(190,55,55),it[2]..": TẮT",it[3])
 end
-local qRow=p2 and u("Frame",{Size=UDim2.new(1,-4,0,20),BackgroundTransparency=1,LayoutOrder=8,ZIndex=12},p2)
+local qRow=bt(p2,UDim2.new(1,-4,0,20),nil,Color3.fromRGB(22,24,30),"",8)
+if qRow then qRow.Text="" qRow.AutoButtonColor=false end
 local q1B=qRow and bt(qRow,UDim2.new(.49,0,1,0),nil,Color3.fromRGB(0,130,255),"NV 1: Thằn Lằn")
 local q2B=qRow and bt(qRow,UDim2.new(.49,0,1,0),UDim2.new(.51,0,0,0),Color3.fromRGB(45,49,62),"NV 2: Gián")
-syn2()
+if syn2 then syn2()end
 
-local function setQ(n)S.qt=n if q1B then q1B.BackgroundColor3=n==1 and Color3.fromRGB(0,130,255)or Color3.fromRGB(45,49,62)end if q2B then q2B.BackgroundColor3=n==2 and Color3.fromRGB(0,130,255)or Color3.fromRGB(45,49,62)end if tb then tb.Text=" Auto NV: "..(n==1 and"NV 1"or"NV 2")end end
+local function setQ(n)S.qt=n if q1B then q1B.BackgroundColor3=n==1 and Color3.fromRGB(0,130,255)or Color3.fromRGB(45,49,62)end if q2B then q2B.BackgroundColor3=n==2 and Color3.fromRGB(0,130,255)or Color3.fromRGB(45,49,62)end if S.tb then S.tb.Text=" Auto NV: "..(n==1 and"NV 1"or"NV 2")end end
 local function startQuest(n)
 	setQ(n)S.mq=1 S.mqRst=0
 	if B.mq then B.mq.Text="Auto NV: BẬT" B.mq.BackgroundColor3=Color3.fromRGB(45,180,90)end
@@ -199,10 +211,10 @@ if q1B then q1B.MouseButton1Click:Connect(function()startQuest(1)end)end
 if q2B then q2B.MouseButton1Click:Connect(function()startQuest(2)end)end
 
 for _,m in ipairs({{B.mq,"mq","Auto NV",function(v)if v==1 then S.mqRst=0 task.spawn(function()rst()if S.mq==1 then S.mqRst=1 tpToMob(S.qt)end end)else S.mqRst=0 end end},{B.jp,"jp","Nhảy vô hạn"},{B.nc,"nc","Noclip",setC},{B.atk,"atk","Đánh 5L"},{B.blk,"blk","Giữ F",function(v)S.blkCd=0 if v==0 then key(Enum.KeyCode.F,false)end end}})do if m[1]then m[1].MouseButton1Click:Connect(function()tog(m[1],m[2],m[3],m[4])end)end end
-if B.cw then B.cw.MouseButton1Click:Connect(function()tog(B.cw,"cw","Rửa Xe",function(v)if v==1 then task.spawn(function()rst()local na,st=os.clock(),0 while g and g.Parent and S.cw==1 do na,st=cwStep(na,st)task.wait(.32)end end)end end)end)end
-if B.pk then B.pk.MouseButton1Click:Connect(function()tog(B.pk,"pk","Nhặt Rác",function(v)if v==1 then task.spawn(function()rst()while g and g.Parent and S.pk==1 do trashStep()task.wait(.25)end end)end end)end)end
+if B.cw then B.cw.MouseButton1Click:Connect(function()tog(B.cw,"cw","Rửa Xe",function(v)if v==1 then task.spawn(function()rst()local na,st=os.clock(),0 while S.gui and S.gui.Parent and S.cw==1 do na,st=cwStep(na,st)task.wait(.32)end end)end end)end)end
+if B.pk then B.pk.MouseButton1Click:Connect(function()tog(B.pk,"pk","Nhặt Rác",function(v)if v==1 then task.spawn(function()rst()while S.gui and S.gui.Parent and S.pk==1 do trashStep()task.wait(.25)end end)end end)end)end
 
-task.spawn(function()while g and g.Parent do pcall(function()
+task.spawn(function()while S.gui and S.gui.Parent do pcall(function()
 	local r,h=hrp(L.Character),hum(L.Character)
 	if r and h and h.Health>0 and S.lastTp>0 and os.clock()-S.lastTp>=1.2 then
 		local moved=S.lastPos and(r.Position-S.lastPos).Magnitude or 999
@@ -224,6 +236,6 @@ task.spawn(function()while g and g.Parent do pcall(function()
 	end
 end)task.wait(.12)end end)
 
-L.CharacterAdded:Connect(function(c)task.spawn(function()pcall(function()c:WaitForChild("HumanoidRootPart",10)task.wait(.15)if S.tl==1 and S.tn~=""then doT()end if S.blk==1 then S.blkCd=0 key(Enum.KeyCode.F,true)end if S.pk==1 then trashStep()end if S.mq==1 then tpToMob(S.qt)end end)end)end)
+L.CharacterAdded:Connect(function(c)task.spawn(function()pcall(function()c:WaitForChild("HumanoidRootPart",10)task.wait(.15)if S.blk==1 then S.blkCd=0 key(Enum.KeyCode.F,true)end if S.pk==1 then trashStep()end if S.mq==1 then tpToMob(S.qt)end end)end)end)
 U.JumpRequest:Connect(function()if S.jp==1 then local h=hum(L.Character)if h and h.Health>0 then pcall(function()h:ChangeState(Enum.HumanoidStateType.Jumping)end)end end end)
 R.Stepped:Connect(function()if S.nc==1 then pcall(setC,1)end end)
